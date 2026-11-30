@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Health AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Madurai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fb;--sf:#fff;--ink:#101936;--mut:#667094;--ln:#e4e9f5;--pri:#4756ff;--pri2:#eceeff;--grad:linear-gradient(135deg,#3446ff,#7b5cff);--ok:#12a66a;--ok2:#e2f7ee;--red:#e5384b;--red2:#fdebee;--amb:#c77700;--amb2:#fff3dc;--on:#fff;--sh:0 10px 30px rgba(30,45,120,.09);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--sf:#141b33;--ink:#eaeeff;--mut:#97a2cc;--ln:#263052;--pri:#8b97ff;--pri2:#1d2750;--ok:#4ade9a;--ok2:#10301f;--red:#ff7b8b;--red2:#3a1b24;--amb:#f5b15a;--amb2:#37290f;--on:#0b1020;--sh:0 10px 30px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#0b1020;--sf:#141b33;--ink:#eaeeff;--mut:#97a2cc;--ln:#263052;--pri:#8b97ff;--pri2:#1d2750;--ok:#4ade9a;--ok2:#10301f;--red:#ff7b8b;--red2:#3a1b24;--amb:#f5b15a;--amb2:#37290f;--on:#0b1020;--sh:0 10px 30px rgba(0,0,0,.4)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Plus Jakarta Sans","Hind Madurai",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.01em}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:22px 14px;display:flex;flex-direction:column;gap:22px;background:var(--sf);border-right:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;padding:0 8px}
+.logo i{width:38px;height:38px;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center;font-style:normal}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:12px 14px;border-radius:14px;cursor:pointer;font-weight:600;color:var(--mut);text-align:left}
+#nav button[aria-current=page]{background:var(--pri2);color:var(--pri)}
+#nav button.sos{color:var(--red)}#nav button.sos[aria-current=page]{background:var(--red2)}
+.side small{margin-top:auto;color:var(--mut);font-size:12px;padding:0 8px}
+main{padding:20px 24px 40px;max-width:980px;width:100%}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.bar h1{font-size:26px;font-weight:800}.mut{color:var(--mut)}
+.tools{display:flex;gap:10px;align-items:center}
+.lang{display:flex;background:var(--sf);border:1px solid var(--ln);border-radius:99px;padding:3px}
+.lang button{border:0;background:none;border-radius:99px;padding:5px 13px;cursor:pointer;font-weight:700;color:var(--mut)}
+.lang button.on{background:var(--pri);color:var(--on)}
+.ibtn{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);display:grid;place-items:center;cursor:pointer}
+.badge{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.scr{display:none}.scr.show{display:block}
+.card{background:var(--sf);border-radius:22px;padding:20px;box-shadow:var(--sh);margin-bottom:16px}
+.card h2{font-size:18px;font-weight:800;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.g2 .card{margin:0}
+.hero{background:var(--grad);color:#fff;display:flex;align-items:center;gap:18px;justify-content:space-between;margin-bottom:16px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero h2{font-size:22px;margin-bottom:4px}.hero p{margin:0;opacity:.9;max-width:42ch}
+.hero .mic{position:relative;z-index:1}
+.mic{width:64px;height:64px;flex:none;border-radius:50%;border:0;background:#fff;color:#3446ff;font-size:28px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.mic.live{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--red) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){.mic.live{animation:none}}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.qa button{background:var(--sf);border:0;border-radius:18px;padding:14px;box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-weight:700;text-align:left}
+.qa i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;background:var(--pri2)}
+.tl{display:grid;gap:10px}
+.ti{display:flex;gap:12px;align-items:center}
+.ti time{width:54px;flex:none;font-weight:700;color:var(--mut);font-size:14px}
+.ti div{flex:1;background:var(--bg);border-radius:14px;padding:9px 13px;border-left:4px solid var(--pri)}
+.ti.med div{border-color:var(--ok)}.ti.chk div{border-color:var(--amb)}.ti.late div{border-color:var(--red)}
+.ti small{display:block;color:var(--mut)}
+.ringrow{display:flex;gap:16px;align-items:center}
+.week{display:flex;gap:6px;align-items:flex-end;height:48px;margin-top:6px}
+.week span{flex:1;background:var(--pri2);border-radius:6px;min-height:6px;position:relative}
+.week span b{position:absolute;bottom:0;left:0;right:0;background:var(--ok);border-radius:6px}
+.seg{display:inline-flex;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:4px;margin-bottom:16px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:10px;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--grad);color:#fff}
+.step{font-weight:800;margin:18px 0 10px}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.doc{border:2px solid var(--ln);border-radius:18px;padding:14px;cursor:pointer;background:var(--bg);text-align:left;display:flex;gap:12px;width:100%}
+.doc[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}
+.av{width:50px;height:50px;flex:none;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;position:relative}
+.av.on:after{content:"";position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:var(--ok);border:2px solid var(--sf)}
+.doc b{display:block;line-height:1.25}.doc small{color:var(--mut);display:block}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-top:3px;color:var(--amb)}
+.st:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amb)}.st.yes{color:var(--ok)}.st.yes:before{background:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.chip:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+.chip.d{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:64px}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tests .chip{display:flex;justify-content:space-between;gap:8px;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .full{grid-column:1/-1}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:4px;color:var(--mut)}
+input,select,textarea{border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:10px 12px;width:100%}
+.btn{border:0;border-radius:14px;background:var(--grad);color:#fff;padding:11px 20px;font-weight:700;cursor:pointer}
+.btn.sm{padding:6px 13px;border-radius:10px;font-size:14px}
+.btn.o{background:var(--pri2);color:var(--pri)}.btn.g{background:var(--ok2);color:var(--ok)}.btn.r{background:var(--red)}.btn.n{background:var(--bg);color:var(--mut)}
+a.btn{display:inline-block;text-decoration:none}
+.sum{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--pri2);border-radius:14px;padding:12px 16px}
+.sum b{font-size:24px;color:var(--pri)}
+.list{margin-top:14px;display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:14px;padding:10px 14px;background:var(--bg);flex-wrap:wrap}
+.item b{display:block}.item small{color:var(--mut)}.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}
+.tag.ok{background:var(--ok2);color:var(--ok)}.tag.late{background:var(--red2);color:var(--red)}.tag.sk{background:var(--amb2);color:var(--amb)}
+.x{background:none;border:0;cursor:pointer;color:var(--mut);font-size:18px}
+.empty{color:var(--mut);font-size:14px}
+.due{background:var(--amb2);color:var(--amb);border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:600}
+.alert{background:var(--red2);border:1px solid var(--red);border-radius:18px;padding:16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.alert b{color:var(--red)}
+.chat{display:flex;flex-direction:column;height:min(560px,70vh)}
+.chead{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ln)}
+#cmsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px 0}
+.m{padding:9px 13px;border-radius:16px;max-width:82%;font-size:15px}
+.m.d{background:var(--pri2);align-self:flex-start;border-bottom-left-radius:4px}
+.m.u{background:var(--grad);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.m small{display:block;opacity:.65;font-size:11px;margin-top:2px}
+.sheet{position:fixed;right:22px;bottom:22px;width:370px;max-width:calc(100vw - 24px);background:var(--sf);border-radius:24px;box-shadow:0 24px 60px rgba(10,20,80,.35);padding:14px;display:none;flex-direction:column;gap:10px;z-index:30}
+.sheet.open{display:flex}
+.sh{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.log{height:210px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.sheet .mic{width:48px;height:48px;font-size:21px;background:var(--grad);color:#fff}
+.fab{position:fixed;right:22px;bottom:22px;width:60px;height:60px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 10px 26px rgba(52,70,255,.5);z-index:25}
+.np{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:20px;width:360px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;background:var(--sf);border-radius:20px;box-shadow:0 20px 50px rgba(10,20,80,.3);padding:14px;display:none;z-index:40}
+.np.open{display:block}
+.nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800}
+.ni{display:flex;gap:10px;padding:10px;border-radius:12px;margin-bottom:6px;background:var(--bg)}.ni.un{background:var(--pri2)}
+.ni small{color:var(--mut);display:block}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;display:none;max-width:92vw;z-index:60;font-weight:600}
+@media (max-width:899px){
+.app{grid-template-columns:1fr}.side{position:static;height:0;padding:0;border:0;background:none}.side .logo,.side small{display:none}
+#nav{position:fixed;bottom:0;left:0;right:0;flex-direction:row;justify-content:space-around;background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:20;gap:0}
+#nav button{flex-direction:column;gap:2px;font-size:11.5px;padding:6px 10px}
+main{padding:14px 14px 110px}.g2{grid-template-columns:1fr}.grid{grid-template-columns:1fr}
+.fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.sheet{right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.hero{flex-wrap:wrap}.bar h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side"><div class="logo"><i>✚</i> My Health AI</div><nav id="nav"></nav><small data-t="foot"></small></aside>
+<main>
+<div class="bar"><div><h1 id="gr"></h1><span class="mut" id="dt"></span></div>
+ <div class="tools"><div class="lang"><button id="lEn">EN</button><button id="lTa">தமிழ்</button></div><button class="ibtn" id="bell" aria-label="Notifications"></button></div></div>
+
+<section class="scr" id="s-home">
+ <div class="card hero"><div><h2 data-t="talkH"></h2><p data-t="talkP"></p></div><button class="mic" id="heroMic" aria-label="Speak">🎙</button></div>
+ <div class="qa" id="qa"></div>
+ <div class="g2"><div class="card"><h2 data-t="today"></h2><div class="tl" id="tl"></div></div>
+ <div><div class="card" style="margin-bottom:16px"><h2 data-t="adh"></h2><div class="ringrow" id="ring"></div><div class="week" id="week"></div></div>
+ <div class="card"><h2 data-t="nextAp"></h2><div id="nextAp"></div></div></div></div>
+</section>
+
+<section class="scr" id="s-docs">
+ <div class="seg" id="segD"></div>
+ <div id="d-book" class="card">
+  <div class="step" style="margin-top:0" data-t="s1d"></div><div class="docs" id="docs"></div>
+  <div id="a_more" style="display:none">
+   <div class="step" data-t="s2d"></div><div class="chips" id="a_days"></div>
+   <div class="step" data-t="s3d"></div><div class="chips" id="a_slots"></div>
+   <div class="step" data-t="typeH"></div><div class="chips" id="a_type"></div>
+   <div class="grid" style="margin-top:16px"><div><label data-t="name"></label><input id="a_name"></div><div style="align-self:end"><button class="btn" id="a_go" data-t="confirmAppt"></button></div></div>
+  </div>
+  <div class="step" data-t="upc"></div><div class="list" id="l_appt"></div>
+ </div>
+ <div id="d-chat">
+  <div class="card" id="clistBox"><div class="docs" id="clist"></div><p class="empty" data-t="chatNote"></p></div>
+  <div class="card chat" id="cview" style="display:none">
+   <div class="chead"><button class="btn sm n" data-act="cback" data-t="back"></button><div id="chead" class="row"></div></div>
+   <div id="cmsgs"></div><div class="chips" id="cq" style="margin-bottom:10px"></div>
+   <div class="row"><input id="cin" data-p="msgPh"><button class="btn" id="csend" data-t="send"></button></div>
+  </div>
+ </div>
+</section>
+
+<section class="scr" id="s-meds">
+ <div class="card"><h2 data-t="todayD"></h2><div class="ringrow" id="ring2" style="margin-bottom:12px"></div><div class="list" id="dl"></div>
+  <button class="btn sm o" id="notif" style="margin-top:12px" data-t="enable"></button></div>
+ <div class="card"><h2 data-t="tabH"></h2>
+  <div class="grid">
+   <div><label data-t="med"></label><input id="m_name"></div><div><label data-t="dose"></label><input id="m_dose" placeholder="1 tablet"></div>
+   <div><label data-t="food"></label><select id="m_food"></select></div><div><label data-t="t1"></label><input type="time" id="m_t1"></div>
+   <div><label data-t="t2"></label><input type="time" id="m_t2"></div><div><label data-t="t3"></label><input type="time" id="m_t3"></div>
+   <div class="full"><button class="btn" id="m_go" data-t="addRem"></button></div></div>
+  <div class="step" data-t="myMeds"></div><div class="list" id="l_meds"></div></div>
+ <div class="card"><h2 data-t="chkH"></h2>
+  <div class="grid"><div><label data-t="chkType"></label><select id="c_type"></select></div>
+  <div><label data-t="every"></label><select id="c_every"><option value="1">1</option><option value="3">3</option><option value="6" selected>6</option><option value="12">12</option></select></div>
+  <div><label data-t="next"></label><input type="date" id="c_next"></div><div style="align-self:end"><button class="btn" id="c_go" data-t="addChk"></button></div></div>
+  <div class="list" id="l_chk"></div></div>
+</section>
+
+<section class="scr" id="s-lab">
+ <div class="seg" id="segL"></div>
+ <div id="l-lt" class="card">
+  <div class="step" style="margin-top:0" data-t="l1"></div><div class="tests" id="l_tests"></div>
+  <div class="step" data-t="l2"></div><div class="chips" id="l_labs"></div>
+  <div class="step" data-t="l3"></div><div class="chips" id="l_days"></div><div class="chips" id="l_slots" style="margin-top:10px"></div>
+  <div class="step" data-t="collect"></div><div class="chips" id="l_mode"></div>
+  <div class="due" id="l_fast" style="display:none" data-t="fast"></div>
+  <div class="grid" style="margin-top:14px"><div><label data-t="name"></label><input id="l_name"></div><div><label data-t="phone"></label><input id="l_phone" type="tel"></div></div>
+  <div class="sum"><span><span data-t="total"></span> <b id="l_total">₹0</b></span><button class="btn" id="l_go" data-t="confirmLab"></button></div>
+  <div class="list" id="l_list"></div>
+ </div>
+ <div id="l-rx" class="card"><div class="grid">
+  <div><label data-t="name"></label><input id="r_name"></div><div><label data-t="type"></label><select id="r_type"></select></div>
+  <div><label data-t="med"></label><input id="r_med"></div><div><label data-t="notes"></label><input id="r_note"></div>
+  <div class="full"><button class="btn" id="r_go" data-t="sendRx"></button></div></div><div class="list" id="l_rx"></div></div>
+ <div id="l-sc" class="card"><div class="grid">
+  <div><label data-t="scanType"></label><select id="s_type"></select></div><div><label data-t="date"></label><input type="date" id="s_date"></div>
+  <div class="full"><label data-t="upload"></label><input type="file" id="s_file" accept="image/*,.pdf"></div>
+  <div class="full"><button class="btn" id="s_go" data-t="saveScan"></button></div></div><div class="list" id="l_scan"></div></div>
+</section>
+
+<section class="scr" id="s-sos">
+ <div class="alert"><b data-t="emgCall"></b><a class="btn r" href="tel:108">📞 108</a><a class="btn r" href="tel:112">📞 112</a></div>
+ <div class="card"><h2 data-t="symH"></h2><div class="chips" id="e_chips"></div><div class="due" id="e_adv" style="display:none;background:var(--red2);color:var(--red)"></div>
+  <div class="grid" style="margin-top:14px"><div><label data-t="name"></label><input id="e_name"></div><div><label data-t="phone"></label><input id="e_phone" type="tel"></div>
+  <div class="full"><label data-t="loc"></label><input id="e_loc"></div><div class="full"><button class="btn r" id="e_go" data-t="sendEmg"></button></div></div>
+  <div class="list" id="l_emg"></div></div>
+</section>
+</main></div>
+
+<button class="fab" id="fab" aria-label="Voice assistant">🎙</button>
+<div class="sheet" id="sheet"><div class="sh"><span>My Health AI</span><button class="x" id="sx" aria-label="Close">✕</button></div>
+ <div class="log" id="log" aria-live="polite"></div>
+ <div class="row"><button class="mic" id="mic" aria-label="Speak">🎙</button><input id="say" data-p="typeHere"><button class="btn sm" id="send" data-t="send"></button></div>
+ <div class="mut" style="font-size:12.5px" data-t="try"></div></div>
+<div class="np" id="np"></div><div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const IC={home:"M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",docs:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",meds:"M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7zM8.5 8.5l7 7",lab:"M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V3",sos:"M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"};
+const ic=(n,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
+const D={en:{
+foot:"Prototype with sample doctors and labs. Data stays in this browser. In an emergency call 108 or 112. Reminders ring while this page is open.",
+home:"Home",docs:"Doctors",meds:"Medicines",lab:"Lab",sos:"SOS",g1:"Good morning",g2:"Good afternoon",g3:"Good evening",
+talkH:"Talk to My Health AI",talkP:"Say “which doctor is available today”, “I took my tablet” or “book lab test” in Tamil or English.",
+today:"Today’s schedule",nothing:"Nothing scheduled today.",adh:"Tablets taken today",nextAp:"Next appointment",none:"None yet",
+qb:"Book doctor",qc:"Chat with doctor",qt:"Add tablet",ql:"Lab test",
+book:"Book",chat:"Chat",s1d:"1. Choose a doctor",s2d:"2. Choose a day",s3d:"3. Choose a time",typeH:"Consultation type",name:"Patient name",phone:"Phone",date:"Date",confirmAppt:"Confirm appointment",upc:"Your appointments",
+inP:"In person",vid:"Video",cht:"Chat",tdy:"Available today",nxA:"Next available",noS:"No slots soon",yrs:"yrs",fee:"Fee",
+online:"Online",typing:"typing…",msgPh:"Message the doctor…",back:"Back",send:"Send",chatNote:"Choose a doctor to chat. Replies here are demo auto-replies; real doctors need a backend.",
+q:["Share my report","Reschedule","Side effects?"],
+r:{g:"Thanks for your message. I have noted it. Keep taking your tablets on time and tell me about any new symptoms.",rp:"Please upload the report under Lab, Scan reports. I will review it before your visit.",rs:"Sure. Choose a new slot under Book. Rescheduling is free up to 2 hours before.",se:"Mild nausea or drowsiness can happen. If you have breathlessness, swelling or a severe rash, call 108 now.",ur:"If this is severe or sudden, please call 108 right now."},
+todayD:"Today’s doses",taken:"Taken",skip:"Skip",snz:"Snooze 10 min",late:"Overdue",dn:"Taken",sk:"Skipped",undo:"Undo",
+tabH:"Add a tablet reminder",med:"Medicine",dose:"Dose",food:"With food",t1:"Time 1",t2:"Time 2",t3:"Time 3",addRem:"Add tablet reminder",myMeds:"My tablets",
+chkH:"Regular checkups",chkType:"Checkup",every:"Repeat every (months)",next:"Next due",addChk:"Add checkup reminder",mark:"Mark done",
+enable:"🔔 Enable phone alerts",nT:"Notifications",clr:"Clear all",noN:"You are all caught up.",
+l1:"1. Choose tests",l2:"2. Choose a lab",l3:"3. Choose day and time",collect:"Sample collection",total:"Total",confirmLab:"Confirm lab booking",fast:"Fasting for 8 to 10 hours is needed for sugar, HbA1c and lipid tests. Water is fine.",
+lt:"Lab tests",rx:"Prescription",sc:"Scan reports",type:"Request type",notes:"Notes",sendRx:"Send request",scanType:"Scan type",upload:"Upload report (image or PDF)",saveScan:"Save scan",
+emgCall:"Life-threatening? Call now:",symH:"What is happening?",loc:"Location or landmark",sendEmg:"Send emergency enquiry",
+empty:"Nothing here yet.",del:"Remove",need:"Please complete all choices and required fields.",
+foods:["Any time","Before food","After food"],rxT:["New prescription","Refill"],scans:["X-ray","CT scan","MRI","Ultrasound","ECG","Echo"],modes:["Visit lab","Home collection +₹50"],
+chk:["Full body checkup","Diabetes review","BP and heart","Eye test","Dental","Women’s health"],
+sym:[["Chest pain","Possible heart attack. Sit down, stay calm, chew one aspirin if not allergic, and call 108 now."],["Breathing difficulty","Sit upright, loosen clothing and call 108 now."],["Severe bleeding","Press firmly with a clean cloth and call 108 now."],["Stroke signs","Face droop, arm weakness or slurred speech. Note the time and call 108 now."],["Accident or injury","Do not move the person if the neck or back is hurt. Call 108 now."]],
+ok:{appt:"Appointment confirmed",rx:"Prescription request sent",emg:"Enquiry sent. Please also call 108.",scan:"Scan saved",lab:"Lab tests booked",meds:"Tablet reminder added",chk:"Checkup reminder added"},
+nTab:"Time to take",nChk:"Checkup due:",nAp:"Appointment reminder:",
+open:{docs:"Opening doctors. Choose a doctor to see free slots.",chat:"Opening doctor chat. Choose a doctor.",lab:"Opening lab tests. Choose tests, a lab and a time slot.",rx:"Opening prescriptions.",sc:"Opening scan reports.",sos:"This is the emergency section. If it is life-threatening, call 108 right now.",meds:"Opening your medicines and reminders."},
+av:"Available today: ",noav:"No doctor has free slots today. Please choose another day.",took:"Marked as taken. Well done!",nodose:"I could not find a due tablet right now.",
+hello:"Hello! Ask me about doctor availability, lab tests, tablets or checkups.",nf:"I can help with doctors, chat, lab tests, tablets, checkups and emergencies. What do you need?",try:"Try: “which doctor is available today”"},
+ta:{
+foot:"மாதிரி மருத்துவர், ஆய்வகங்களுடன் முன்மாதிரி. தரவு இந்த உலாவியில் மட்டும். அவசரத்தில் 108 அல்லது 112-ஐ அழையுங்கள். பக்கம் திறந்திருக்கும்போது நினைவூட்டல் ஒலிக்கும்.",
+home:"முகப்பு",docs:"மருத்துவர்",meds:"மருந்துகள்",lab:"ஆய்வகம்",sos:"அவசரம்",g1:"காலை வணக்கம்",g2:"மதிய வணக்கம்",g3:"மாலை வணக்கம்",
+talkH:"My Health AI-யிடம் பேசுங்கள்",talkP:"“இன்று எந்த டாக்டர் இருக்கிறார்”, “மாத்திரை எடுத்தேன்”, “ஆய்வக பரிசோதனை” என்று தமிழ் அல்லது ஆங்கிலத்தில் சொல்லுங்கள்.",
+today:"இன்றைய அட்டவணை",nothing:"இன்று எதுவும் இல்லை.",adh:"இன்று எடுத்த மாத்திரைகள்",nextAp:"அடுத்த சந்திப்பு",none:"இன்னும் இல்லை",
+qb:"டாக்டர் முன்பதிவு",qc:"டாக்டருடன் அரட்டை",qt:"மாத்திரை சேர்",ql:"ஆய்வக பரிசோதனை",
+book:"முன்பதிவு",chat:"அரட்டை",s1d:"1. மருத்துவரைத் தேர்ந்தெடுங்கள்",s2d:"2. நாளைத் தேர்ந்தெடுங்கள்",s3d:"3. நேரத்தைத் தேர்ந்தெடுங்கள்",typeH:"ஆலோசனை வகை",name:"நோயாளி பெயர்",phone:"தொலைபேசி",date:"தேதி",confirmAppt:"சந்திப்பை உறுதி செய்",upc:"உங்கள் சந்திப்புகள்",
+inP:"நேரில்",vid:"வீடியோ",cht:"அரட்டை",tdy:"இன்று இருக்கிறார்",nxA:"அடுத்த நாள்",noS:"விரைவில் நேரம் இல்லை",yrs:"ஆண்டு",fee:"கட்டணம்",
+online:"ஆன்லைன்",typing:"தட்டச்சு செய்கிறார்…",msgPh:"மருத்துவருக்கு செய்தி…",back:"பின்",send:"அனுப்பு",chatNote:"அரட்டைக்கு மருத்துவரைத் தேர்ந்தெடுங்கள். இங்குள்ள பதில்கள் மாதிரி தானியங்கி பதில்கள்.",
+q:["அறிக்கை பகிர்","நேரம் மாற்ற","பக்க விளைவுகள்?"],
+r:{g:"செய்திக்கு நன்றி. குறித்துக்கொண்டேன். மாத்திரைகளை நேரத்தில் எடுங்கள், புதிய அறிகுறிகள் இருந்தால் சொல்லுங்கள்.",rp:"ஆய்வகம், ஸ்கேன் அறிக்கையில் பதிவேற்றுங்கள். சந்திப்புக்கு முன் பார்க்கிறேன்.",rs:"சரி. முன்பதிவு பகுதியில் புதிய நேரத்தைத் தேர்ந்தெடுங்கள். 2 மணி நேரம் முன்பு வரை இலவசம்.",se:"லேசான குமட்டல் அல்லது தூக்கம் வரலாம். மூச்சுத்திணறல், வீக்கம், கடுமையான தடிப்பு இருந்தால் உடனே 108-ஐ அழையுங்கள்.",ur:"இது கடுமையானது அல்லது திடீரென்றால் உடனே 108-ஐ அழையுங்கள்."},
+todayD:"இன்றைய மாத்திரைகள்",taken:"எடுத்தேன்",skip:"தவிர்",snz:"10 நிமிடம் தள்ளு",late:"தாமதம்",dn:"எடுத்தது",sk:"தவிர்த்தது",undo:"மாற்று",
+tabH:"மாத்திரை நினைவூட்டல் சேர்",med:"மருந்து",dose:"அளவு",food:"உணவுடன்",t1:"நேரம் 1",t2:"நேரம் 2",t3:"நேரம் 3",addRem:"நினைவூட்டல் சேர்",myMeds:"என் மாத்திரைகள்",
+chkH:"வழக்கமான பரிசோதனை",chkType:"பரிசோதனை",every:"எத்தனை மாதத்திற்கு ஒருமுறை",next:"அடுத்த தேதி",addChk:"பரிசோதனை நினைவூட்டல் சேர்",mark:"முடிந்தது",
+enable:"🔔 போன் எச்சரிக்கை இயக்கு",nT:"அறிவிப்புகள்",clr:"அனைத்தும் அழி",noN:"புதிய அறிவிப்பு இல்லை.",
+l1:"1. பரிசோதனைகளைத் தேர்ந்தெடுங்கள்",l2:"2. ஆய்வகத்தைத் தேர்ந்தெடுங்கள்",l3:"3. நாள் மற்றும் நேரம்",collect:"மாதிரி எடுக்கும் முறை",total:"மொத்தம்",confirmLab:"ஆய்வக முன்பதிவை உறுதி செய்",fast:"சர்க்கரை, HbA1c, கொழுப்பு பரிசோதனைக்கு 8 முதல் 10 மணி நேரம் உண்ணாவிரதம் தேவை. தண்ணீர் குடிக்கலாம்.",
+lt:"ஆய்வக பரிசோதனை",rx:"மருந்துச்சீட்டு",sc:"ஸ்கேன் அறிக்கை",type:"கோரிக்கை வகை",notes:"குறிப்புகள்",sendRx:"கோரிக்கை அனுப்பு",scanType:"ஸ்கேன் வகை",upload:"அறிக்கை பதிவேற்று (படம் அல்லது PDF)",saveScan:"ஸ்கேனை சேமி",
+emgCall:"உயிருக்கு ஆபத்தா? உடனே அழையுங்கள்:",symH:"என்ன நடக்கிறது?",loc:"இடம் அல்லது அடையாளம்",sendEmg:"அவசர விசாரணை அனுப்பு",
+empty:"இன்னும் எதுவும் இல்லை.",del:"நீக்கு",need:"அனைத்து தேர்வுகளையும் விவரங்களையும் நிரப்புங்கள்.",
+foods:["எப்போதும்","உணவுக்கு முன்","உணவுக்குப் பின்"],rxT:["புதிய மருந்துச்சீட்டு","மறுநிரப்பல்"],scans:["எக்ஸ்-ரே","சிடி ஸ்கேன்","எம்ஆர்ஐ","அல்ட்ராசவுண்ட்","ஈசிஜி","எக்கோ"],modes:["ஆய்வகம் வருகிறேன்","வீட்டில் மாதிரி +₹50"],
+chk:["முழு உடல் பரிசோதனை","நீரிழிவு பரிசோதனை","இரத்த அழுத்தம், இதயம்","கண் பரிசோதனை","பல் பரிசோதனை","பெண்கள் நலம்"],
+sym:[["நெஞ்சு வலி","மாரடைப்பு இருக்கலாம். அமைதியாக உட்காருங்கள், ஒவ்வாமை இல்லையெனில் ஒரு ஆஸ்பிரின் மெல்லுங்கள், உடனே 108-ஐ அழையுங்கள்."],["மூச்சுத் திணறல்","நேராக உட்காருங்கள், ஆடையைத் தளர்த்துங்கள், உடனே 108-ஐ அழையுங்கள்."],["அதிக இரத்தப்போக்கு","சுத்தமான துணியால் அழுத்துங்கள், உடனே 108-ஐ அழையுங்கள்."],["பக்கவாத அறிகுறி","முகம் கோணல், கை பலவீனம், குளறிப் பேசுதல். நேரத்தைக் குறித்து உடனே 108-ஐ அழையுங்கள்."],["விபத்து, காயம்","கழுத்து அல்லது முதுகில் அடிபட்டிருந்தால் நகர்த்தாதீர்கள். உடனே 108-ஐ அழையுங்கள்."]],
+ok:{appt:"சந்திப்பு உறுதியானது",rx:"மருந்துச்சீட்டு கோரிக்கை அனுப்பப்பட்டது",emg:"விசாரணை அனுப்பப்பட்டது. 108-ஐயும் அழையுங்கள்.",scan:"ஸ்கேன் சேமிக்கப்பட்டது",lab:"ஆய்வக பரிசோதனை முன்பதிவானது",meds:"மாத்திரை நினைவூட்டல் சேர்க்கப்பட்டது",chk:"பரிசோதனை நினைவூட்டல் சேர்க்கப்பட்டது"},
+nTab:"மாத்திரை எடுக்கும் நேரம்:",nChk:"விரைவில் பரிசோதனை:",nAp:"சந்திப்பு நினைவூட்டல்:",
+open:{docs:"மருத்துவர் பகுதி. தேர்ந்தெடுத்தால் காலி நேரங்கள் தெரியும்.",chat:"டாக்டர் அரட்டை. மருத்துவரைத் தேர்ந்தெடுங்கள்.",lab:"ஆய்வக பரிசோதனை. பரிசோதனை, ஆய்வகம், நேரத்தைத் தேர்ந்தெடுங்கள்.",rx:"மருந்துச்சீட்டு பகுதி.",sc:"ஸ்கேன் அறிக்கை பகுதி.",sos:"இது அவசரப் பகுதி. உயிருக்கு ஆபத்து என்றால் உடனே 108-ஐ அழையுங்கள்.",meds:"உங்கள் மருந்துகள் மற்றும் நினைவூட்டல்."},
+av:"இன்று இருப்பவர்கள்: ",noav:"இன்று யாருக்கும் காலி நேரம் இல்லை. வேறு நாளைத் தேர்ந்தெடுங்கள்.",took:"எடுத்ததாகக் குறித்தேன். நல்லது!",nodose:"இப்போது எடுக்க வேண்டிய மாத்திரை இல்லை.",
+hello:"வணக்கம்! மருத்துவர் கிடைப்பது, ஆய்வக பரிசோதனை, மாத்திரை, பரிசோதனை பற்றிக் கேளுங்கள்.",nf:"மருத்துவர், அரட்டை, ஆய்வகம், மாத்திரை, பரிசோதனை, அவசரம் ஆகியவற்றில் உதவுவேன். என்ன வேண்டும்?",try:"சொல்லுங்கள்: “இன்று எந்த டாக்டர் இருக்கிறார்”"}};
+const DOCS=[{id:"d1",n:["Dr. Priya Raman","டாக்டர் பிரியா ராமன்"],sp:["General physician","பொது மருத்துவர்"],yr:12,fee:300,days:[1,2,3,4,5,6],sl:[0,1,2,3,4,5,6,7,8,9]},
+{id:"d2",n:["Dr. Arun Kumar","டாக்டர் அருண் குமார்"],sp:["Cardiologist","இதய மருத்துவர்"],yr:15,fee:600,days:[1,3,5],sl:[0,1,2,3,4,5]},
+{id:"d3",n:["Dr. Meena Sundar","டாக்டர் மீனா சுந்தர்"],sp:["Diabetologist","நீரிழிவு மருத்துவர்"],yr:10,fee:500,days:[2,4,6],sl:[2,3,4,5,6,7,8,9]},
+{id:"d4",n:["Dr. Karthik V","டாக்டர் கார்த்திக் வி"],sp:["Pediatrician","குழந்தை மருத்துவர்"],yr:9,fee:400,days:[0,1,2,3,4],sl:[4,5,6,7,8,9]},
+{id:"d5",n:["Dr. Lakshmi N","டாக்டர் லட்சுமி என்"],sp:["Orthopaedic","எலும்பு மருத்துவர்"],yr:14,fee:550,days:[1,2,4,6],sl:[0,1,2,3,6,7,8]}];
+const SL=["09:00","09:30","10:00","10:30","11:00","11:30","16:00","16:30","17:00","17:30"];
+const TS=[["Blood sugar (fasting)","இரத்த சர்க்கரை",150,1],["Lipid profile","கொழுப்பு பரிசோதனை",450,1],["CBC","சிபிசி",250,0],["Thyroid (TSH)","தைராய்டு",350,0],["HbA1c","HbA1c",500,1],["Urine routine","சிறுநீர் பரிசோதனை",100,0],["Vitamin D","வைட்டமின் D",900,0]];
+const LABS=["Chennai Central Lab","Adyar Diagnostics","Anna Nagar Health Lab"],LSL=["06:30","07:30","08:30","09:30","11:00","16:00","17:00"];
+const NAV=["home","docs","meds","lab","sos"];
+let lang="en",cur="home",dTab="book",lTab="lt",chatDoc=null,typing=false;
+let S={appt:[],lab:[],rx:[],emg:[],scan:[],meds:[],chk:[],chat:{},log:{},fired:{},snz:{},notes:[]};
+let selDoc=null,aDay="",aSlot="",aType=0,lTests=new Set(),lLab=0,lDay="",lSlot="",lMode=0,sym=-1;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("mha3")||"{}"));lang=localStorage.getItem("mhaL")||"en"}catch(e){}
+const save=()=>{try{localStorage.setItem("mha3",JSON.stringify(S))}catch(e){}};
+const t=k=>D[lang][k],L=()=>lang==="ta"?1:0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const days=n=>[...Array(n)].map((_,i)=>addD(new Date(),i));
+const nowHM=()=>{const n=new Date();return pad(n.getHours())+":"+pad(n.getMinutes())};
+const loc=()=>lang==="ta"?"ta-IN":"en-IN",fmt=(s,o)=>new Date(s+"T00:00").toLocaleDateString(loc(),o);
+const dm={weekday:"short",day:"numeric",month:"short"};
+const docOf=id=>DOCS.find(d=>d.id===id);
+function taken(key,date,slot){let h=0;for(const c of key+date+slot)h=(h*31+c.charCodeAt(0))%97;return h%4===0||S.appt.some(a=>a.doc===key&&a.d===date&&a.t===slot)||S.lab.some(a=>"L"+a.lab===key&&a.d===date&&a.t===slot)}
+function free(d,date,i){if(!d.days.includes(new Date(date+"T00:00").getDay()))return false;if(date===ymd(new Date())&&SL[i]<=nowHM())return false;return !taken(d.id,date,SL[i])}
+function nextAv(d){for(const x of days(14)){const s=ymd(x);if(d.sl.some(i=>free(d,s,i)))return s}return null}
+function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4500)}
+function fill(sel,arr){const e=$(sel),v=e.selectedIndex;e.innerHTML=arr.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join("");e.selectedIndex=Math.max(0,v)}
+const chipsHTML=a=>a.map(c=>`<button class="chip ${c.cls||""}" data-v="${c.v}" aria-pressed="${!!c.on}" ${c.off?"disabled":""}>${c.h}</button>`).join("");
+const bind=(sel,fn)=>$$(sel+" .chip").forEach(b=>b.onclick=()=>fn(b.dataset.v));
+/* doses */
+const doses=day=>S.meds.filter(m=>m.c<=day).flatMap(m=>m.times.map(tm=>({k:day+"|"+m.id+"|"+tm,m,tm}))).sort((a,b)=>a.tm.localeCompare(b.tm));
+const pct=day=>{const d=doses(day);return d.length?d.filter(x=>S.log[x.k]==="t").length/d.length*100:0};
+const ring=p=>`<svg viewBox="0 0 80 80" width="92" height="92"><circle cx="40" cy="40" r="34" fill="none" stroke="var(--ln)" stroke-width="9"/><circle cx="40" cy="40" r="34" fill="none" stroke="var(--ok)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${p*2.136} 213.6" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">${Math.round(p)}%</text></svg>`;
+function mark(k,v){S.log[k]=v;delete S.snz[k];save();render()}
+/* render */
+function rHome(){
+ const td=ymd(new Date()),hm=nowHM(),it=[];
+ doses(td).forEach(x=>{const st=S.log[x.k];it.push({tm:x.tm,c:st==="t"?"med":(x.tm<hm&&!st?"late":"med"),h:`💊 ${esc(x.m.n)} ${esc(x.m.d)}`,s:st==="t"?t("dn"):st==="s"?t("sk"):x.tm<hm?t("late"):t("foods")[x.m.f]})});
+ S.appt.filter(a=>a.d===td).forEach(a=>it.push({tm:a.t,c:"",h:`📅 ${esc(docOf(a.doc).n[L()])}`,s:[t("inP"),t("vid"),t("cht")][a.ty]}));
+ it.sort((a,b)=>a.tm.localeCompare(b.tm));
+ const lim=ymd(addD(new Date(),7));S.chk.filter(c=>c.nx<=lim).forEach(c=>it.push({tm:fmt(c.nx,{day:"numeric",month:"short"}),c:"chk",h:`🩺 ${esc(t("chk")[c.c])}`,s:t("next")}));
+ $("#tl").innerHTML=it.length?it.map(i=>`<div class="ti ${i.c}"><time>${i.tm}</time><div><b>${i.h}</b><small>${i.s}</small></div></div>`).join(""):`<p class="empty">${t("nothing")}</p>`;
+ const tot=doses(td).length,p=pct(td);
+ $("#ring").innerHTML=ring(p)+`<div><b style="font-size:22px">${doses(td).filter(x=>S.log[x.k]==="t").length}/${tot}</b><div class="mut">${t("adh")}</div></div>`;
+ $("#week").innerHTML=[6,5,4,3,2,1,0].map(i=>`<span title="${ymd(addD(new Date(),-i))}"><b style="height:${pct(ymd(addD(new Date(),-i)))}%"></b></span>`).join("");
+ const n=S.appt.filter(a=>a.d+a.t>=td+hm).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t))[0];
+ $("#nextAp").innerHTML=n?`<b>${esc(docOf(n.doc).n[L()])}</b><div class="mut">${fmt(n.d,dm)} • ${n.t} • ${[t("inP"),t("vid"),t("cht")][n.ty]}</div>`:`<p class="empty">${t("none")}</p>`;
+ $("#qa").innerHTML=[["docs","book","🩺","qb"],["docs","chat","💬","qc"],["meds","","💊","qt"],["lab","lt","🧪","ql"]].map(a=>`<button data-go="${a[0]}" data-sub="${a[1]}"><i>${a[2]}</i>${t(a[3])}</button>`).join("")}
+function rDocs(){
+ $("#segD").innerHTML=["book","chat"].map(k=>`<button class="${dTab===k?"on":""}" data-seg="d:${k}">${t(k)}</button>`).join("");
+ $("#d-book").style.display=dTab==="book"?"block":"none";$("#d-chat").style.display=dTab==="chat"?"block":"none";
+ $("#docs").innerHTML=DOCS.map(d=>{const nx=nextAv(d),td=nx===ymd(new Date());return `<button class="doc" data-id="${d.id}" aria-pressed="${selDoc===d.id}"><div class="av">${d.n[L()].replace(/^(Dr\. |டாக்டர் )/,"")[0]}</div><div><b>${d.n[L()]}</b><small>${d.sp[L()]} • ${d.yr} ${t("yrs")}</small><small>${t("fee")} ₹${d.fee}</small><span class="st ${td?"yes":""}">${nx?(td?t("tdy"):t("nxA")+": "+fmt(nx,dm)):t("noS")}</span></div></button>`}).join("");
+ $$("#docs .doc").forEach(b=>b.onclick=()=>{selDoc=b.dataset.id;aDay="";aSlot="";rDocs()});
+ const d=docOf(selDoc);$("#a_more").style.display=d?"block":"none";
+ if(d){
+  $("#a_days").innerHTML=chipsHTML(days(7).map(x=>{const s=ymd(x);return{v:s,on:aDay===s,off:!d.sl.some(i=>free(d,s,i)),cls:"d",h:fmt(s,{weekday:"short"})+"<small>"+fmt(s,{day:"numeric",month:"short"})+"</small>"}}));
+  bind("#a_days",v=>{aDay=v;aSlot="";rDocs()});
+  $("#a_slots").innerHTML=aDay?chipsHTML(d.sl.map(i=>({v:SL[i],on:aSlot===SL[i],off:!free(d,aDay,i),h:SL[i]}))):`<span class="empty">${t("s2d")}</span>`;
+  bind("#a_slots",v=>{aSlot=v;rDocs()});
+  $("#a_type").innerHTML=chipsHTML([t("inP"),t("vid"),t("cht")].map((x,i)=>({v:i,on:aType===i,h:x})));bind("#a_type",v=>{aType=+v;rDocs()})}
+ const a=S.appt;$("#l_appt").innerHTML=a.length?a.map((x,i)=>`<div class="item"><div><b>${esc(docOf(x.doc).n[L()])}</b><small>${esc(x.n)} • ${fmt(x.d,dm)} • ${x.t} • ${[t("inP"),t("vid"),t("cht")][x.ty]}</small></div><button class="x" aria-label="${t("del")}" data-act="del" data-k="appt" data-i="${i}">✕</button></div>`).join(""):`<p class="empty">${t("empty")}</p>`;
+ $("#clist").innerHTML=DOCS.map(d=>{const c=S.chat[d.id]||[],l=c[c.length-1];return `<button class="doc" data-act="copen" data-id="${d.id}"><div class="av on">${d.n[L()].replace(/^(Dr\. |டாக்டர் )/,"")[0]}</div><div><b>${d.n[L()]}</b><small>${l?esc(l.x).slice(0,38):d.sp[L()]}</small><span class="st yes">${t("online")}</span></div></button>`}).join("");
+ const inChat=dTab==="chat"&&chatDoc;$("#clistBox").style.display=inChat?"none":"block";$("#cview").style.display=inChat?"flex":"none";
+ if(inChat){const d=docOf(chatDoc);$("#chead").innerHTML=`<div class="av on">${d.n[L()].replace(/^(Dr\. |டாக்டர் )/,"")[0]}</div><div><b>${d.n[L()]}</b><div class="mut" style="font-size:13px">${typing?t("typing"):t("online")}</div></div>`;
+  $("#cmsgs").innerHTML=(S.chat[chatDoc]||[]).map(m=>`<div class="m ${m.r}">${esc(m.x)}<small>${new Date(m.at).toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"})}</small></div>`).join("");$("#cmsgs").scrollTop=1e9;
+  $("#cq").innerHTML=chipsHTML(t("q").map((q,i)=>({v:i,h:q})));bind("#cq",v=>sendChat(t("q")[+v]))}}
+function sendChat(x){x=x.trim();if(!x||!chatDoc)return;const id=chatDoc;(S.chat[id]=S.chat[id]||[]).push({r:"u",x,at:Date.now()});save();typing=true;rDocs();
+ const r=t("r"),k=/report|அறிக்கை/i.test(x)?"rp":/resched|change|மாற்ற/i.test(x)?"rs":/side|effect|பக்க/i.test(x)?"se":/pain|வலி|chest|breath|மூச்சு|bleed/i.test(x)?"ur":"g";
+ setTimeout(()=>{typing=false;S.chat[id].push({r:"d",x:r[k],at:Date.now()});save();if(cur==="docs")rDocs()},1500)}
+function rMeds(){
+ const td=ymd(new Date()),hm=nowHM(),ds=doses(td);
+ $("#ring2").innerHTML=ring(pct(td))+`<div><b style="font-size:22px">${ds.filter(x=>S.log[x.k]==="t").length}/${ds.length}</b><div class="mut">${t("adh")}</div></div>`;
+ $("#dl").innerHTML=ds.length?ds.map(x=>{const st=S.log[x.k],lt=!st&&x.tm<hm;return `<div class="item"><div><b>${x.tm} • ${esc(x.m.n)} ${esc(x.m.d)}</b><small>${t("foods")[x.m.f]} ${lt?`<span class="tag late">${t("late")}</span>`:""}</small></div><div class="acts">${st?`<span class="tag ${st==="t"?"ok":"sk"}">${st==="t"?t("dn"):t("sk")}</span><button class="btn sm n" data-act="undo" data-k="${x.k}">${t("undo")}</button>`:`<button class="btn sm g" data-act="take" data-k="${x.k}">✓ ${t("taken")}</button><button class="btn sm o" data-act="snz" data-k="${x.k}">${t("snz")}</button><button class="btn sm n" data-act="skip" data-k="${x.k}">${t("skip")}</button>`}</div></div>`}).join(""):`<p class="empty">${t("empty")}</p>`;
+ $("#l_meds").innerHTML=S.meds.length?S.meds.map((m,i)=>`<div class="item"><div><b>💊 ${esc(m.n)} ${esc(m.d)}</b><small>${m.times.join(" , ")} • ${t("foods")[m.f]}</small></div><button class="x" aria-label="${t("del")}" data-act="del" data-k="meds" data-i="${i}">✕</button></div>`).join(""):`<p class="empty">${t("empty")}</p>`;
+ $("#l_chk").innerHTML=S.chk.length?S.chk.map((c,i)=>`<div class="item"><div><b>🩺 ${esc(t("chk")[c.c])}</b><small>${t("next")}: ${fmt(c.nx,{day:"numeric",month:"short",year:"numeric"})} • ${c.ev}m</small></div><div class="acts"><button class="btn sm g" data-act="chkdone" data-i="${i}">${t("mark")}</button><button class="x" data-act="del" data-k="chk" data-i="${i}" aria-label="${t("del")}">✕</button></div></div>`).join(""):`<p class="empty">${t("empty")}</p>`}
+function rLab(){
+ $("#segL").innerHTML=["lt","rx","sc"].map(k=>`<button class="${lTab===k?"on":""}" data-seg="l:${k}">${t(k)}</button>`).join("");
+ ["lt","rx","sc"].forEach(k=>$("#l-"+k).style.display=lTab===k?"block":"none");
+ $("#l_tests").innerHTML=chipsHTML(TS.map((x,i)=>({v:i,on:lTests.has(i),h:`<span>${x[L()]}</span><span>₹${x[2]}</span>`})));bind("#l_tests",v=>{v=+v;lTests.has(v)?lTests.delete(v):lTests.add(v);rLab()});
+ $("#l_labs").innerHTML=chipsHTML(LABS.map((x,i)=>({v:i,on:lLab===i,h:x})));bind("#l_labs",v=>{lLab=+v;lSlot="";rLab()});
+ $("#l_days").innerHTML=chipsHTML(days(7).map(x=>{const s=ymd(x);return{v:s,on:lDay===s,cls:"d",h:fmt(s,{weekday:"short"})+"<small>"+fmt(s,{day:"numeric",month:"short"})+"</small>"}}));bind("#l_days",v=>{lDay=v;lSlot="";rLab()});
+ $("#l_slots").innerHTML=lDay?chipsHTML(LSL.map(s=>({v:s,on:lSlot===s,off:taken("L"+lLab,lDay,s)||(lDay===ymd(new Date())&&s<=nowHM()),h:s}))):"";bind("#l_slots",v=>{lSlot=v;rLab()});
+ $("#l_mode").innerHTML=chipsHTML(t("modes").map((x,i)=>({v:i,on:lMode===i,h:x})));bind("#l_mode",v=>{lMode=+v;rLab()});
+ $("#l_fast").style.display=[...lTests].some(i=>TS[i][3])?"block":"none";
+ $("#l_total").textContent="₹"+([...lTests].reduce((a,i)=>a+TS[i][2],0)+(lTests.size&&lMode?50:0));
+ const Ls=(id,key,fn)=>{const a=S[key];$("#"+id).innerHTML=a.length?a.map(fn).join(""):`<p class="empty">${t("empty")}</p>`};
+ const R=(h,s,k,i)=>`<div class="item"><div><b>${h}</b><small>${s}</small></div><button class="x" aria-label="${t("del")}" data-act="del" data-k="${k}" data-i="${i}">✕</button></div>`;
+ Ls("l_list","lab",(a,i)=>R(a.ts.map(x=>esc(TS[x][L()])).join(", "),LABS[a.lab]+" • "+fmt(a.d,{day:"numeric",month:"short"})+" "+a.t+" • "+t("modes")[a.m]+" • ₹"+a.total,"lab",i));
+ Ls("l_rx","rx",(a,i)=>R(esc(a.m),esc(a.n)+" • "+t("rxT")[a.ty],"rx",i));
+ Ls("l_scan","scan",(a,i)=>R(esc(t("scans")[a.s]),a.d+(a.f?" • "+esc(a.f):""),"scan",i))}
+function rSos(){$("#e_chips").innerHTML=chipsHTML(t("sym").map((s,i)=>({v:i,on:sym===i,h:s[0]})));bind("#e_chips",v=>{sym=+v;rSos()});
+ const a=$("#e_adv");a.style.display=sym>=0?"block":"none";if(sym>=0)a.textContent=t("sym")[sym][1];
+ const e=S.emg;$("#l_emg").innerHTML=e.map((x,i)=>`<div class="item"><div><b>${esc(t("sym")[x.s][0])}</b><small>${esc(x.n)} • ${esc(x.p)} • ${esc(x.l)}</small></div><button class="x" data-act="del" data-k="emg" data-i="${i}" aria-label="${t("del")}">✕</button></div>`).join("")}
+function rBell(){const u=S.notes.filter(n=>!n.r).length;$("#bell").innerHTML=ic("bell")+(u?`<span class="badge">${u}</span>`:"");
+ $("#np").innerHTML=`<div class="nh"><span>${t("nT")}</span><button class="btn sm n" data-act="nclr">${t("clr")}</button></div>`+(S.notes.length?S.notes.map(n=>`<div class="ni ${n.r?"":"un"}"><span>${{tab:"💊",chk:"🩺",ap:"📅"}[n.ty]}</span><div>${esc(n.m)}<small>${new Date(n.at).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></div></div>`).join(""):`<p class="empty">${t("noN")}</p>`)}
+function render(){
+ $("#nav").innerHTML=NAV.map(k=>`<button class="${k==="sos"?"sos":""}" data-go="${k}" ${k===cur?'aria-current="page"':""}>${ic(k)}<span>${t(k)}</span></button>`).join("");
+ $$(".scr").forEach(s=>s.classList.toggle("show",s.id==="s-"+cur));
+ const h=new Date().getHours();$("#gr").textContent=cur==="home"?t(h<12?"g1":h<17?"g2":"g3"):t(cur);$("#dt").textContent=new Date().toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long"});
+ rHome();rDocs();rMeds();rLab();rSos();rBell()}
+function setLang(l){lang=l;try{localStorage.setItem("mhaL",l)}catch(e){}document.documentElement.lang=l;
+ $$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$$("[data-p]").forEach(e=>e.placeholder=t(e.dataset.p));
+ $("#lEn").classList.toggle("on",l==="en");$("#lTa").classList.toggle("on",l==="ta");
+ fill("#m_food",t("foods"));fill("#r_type",t("rxT"));fill("#s_type",t("scans"));fill("#c_type",t("chk"));render()}
+function go(k,sub){cur=k;if(k==="docs"&&sub)dTab=sub;if(k==="lab"&&sub)lTab=sub;if(k==="docs"&&sub==="book")chatDoc=null;render();window.scrollTo({top:0,behavior:"smooth"})}
+/* actions */
+document.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]");if(g){go(g.dataset.go,g.dataset.sub);return}
+ const sg=e.target.closest("[data-seg]");if(sg){const[w,v]=sg.dataset.seg.split(":");if(w==="d"){dTab=v;if(v==="book")chatDoc=null}else lTab=v;render();return}
+ const a=e.target.closest("[data-act]");if(!a)return;const d=a.dataset;
+ if(d.act==="take")mark(d.k,"t");else if(d.act==="skip")mark(d.k,"s");else if(d.act==="undo"){delete S.log[d.k];save();render()}
+ else if(d.act==="snz"){S.snz[d.k]=Date.now()+6e5;save();toast("⏰ +10")}
+ else if(d.act==="del"){S[d.k].splice(+d.i,1);save();render()}
+ else if(d.act==="chkdone"){const c=S.chk[+d.i],x=new Date(c.nx+"T00:00");x.setMonth(x.getMonth()+c.ev);c.nx=ymd(x);c.last="";save();render()}
+ else if(d.act==="copen"){chatDoc=d.id;render()}else if(d.act==="cback"){chatDoc=null;render()}
+ else if(d.act==="nclr"){S.notes=[];save();rBell()}});
+$("#bell").onclick=()=>{const o=$("#np").classList.toggle("open");if(!o){S.notes.forEach(n=>n.r=1);save()}rBell()};
+const V=id=>$("#"+id).value.trim();
+function add(k,obj,ok){if(!ok){toast(t("need"));return false}S[k].push(obj);save();render();toast(t("ok")[k]);say(t("ok")[k],1);return true}
+$("#a_go").onclick=()=>{if(add("appt",{doc:selDoc,n:V("a_name"),d:aDay,t:aSlot,ty:aType},selDoc&&aDay&&aSlot&&V("a_name"))){aSlot="";render()}};
+$("#l_go").onclick=()=>{const tot=[...lTests].reduce((a,i)=>a+TS[i][2],0)+(lMode?50:0);if(add("lab",{ts:[...lTests],lab:lLab,d:lDay,t:lSlot,m:lMode,n:V("l_name"),p:V("l_phone"),total:tot},lTests.size&&lDay&&lSlot&&V("l_name")&&V("l_phone"))){lTests.clear();lSlot="";render()}};
+$("#r_go").onclick=()=>add("rx",{n:V("r_name"),m:V("r_med"),ty:+V("r_type")},V("r_name")&&V("r_med"));
+$("#e_go").onclick=()=>add("emg",{s:sym,n:V("e_name"),p:V("e_phone"),l:V("e_loc")},V("e_name")&&V("e_phone")&&sym>=0);
+$("#s_go").onclick=()=>add("scan",{s:+V("s_type"),d:V("s_date"),f:$("#s_file").files[0]?.name||""},V("s_date"));
+$("#m_go").onclick=()=>add("meds",{id:"m"+Date.now(),n:V("m_name"),d:V("m_dose"),f:+V("m_food"),times:[V("m_t1"),V("m_t2"),V("m_t3")].filter(Boolean),c:ymd(new Date())},V("m_name")&&V("m_t1"));
+$("#c_go").onclick=()=>add("chk",{c:+V("c_type"),ev:+V("c_every"),nx:V("c_next"),last:""},V("c_next"));
+$("#csend").onclick=()=>{sendChat($("#cin").value);$("#cin").value=""};$("#cin").onkeydown=e=>{if(e.key==="Enter")$("#csend").click()};
+/* voice */
+function speak(x){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=lang==="ta"?"ta-IN":"en-IN";const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").startsWith(u.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function msg(c,x){const l=$("#log"),d=document.createElement("div");d.className="m "+c;d.textContent=x;l.appendChild(d);l.scrollTop=l.scrollHeight}
+function say(x,quiet){msg("d",x);if(!quiet||$("#sheet").classList.contains("open"))speak(x)}
+const INT=[["sos",/emergenc|ambulance|urgent|accident|அவசர|ஆம்புலன்ஸ்|நெஞ்சு வலி|விபத்து/i],["chat",/chat|message|talk to doctor|அரட்டை|செய்தி/i],
+["lt",/lab|test|blood|sample|பரிசோதனை|இரத்த|ரத்த|ஆய்வக/i],["sc",/scan|x-?ray|mri|ஸ்கேன்|அறிக்கை/i],["rx",/prescri|refill|pharmacy|மருந்துச்சீட்டு|மருந்து சீட்டு/i],
+["meds",/remind|tablet|pill|medicine|checkup|நினைவூட்|மாத்திரை|மருந்து/i],["book",/appoint|doctor|book|consult|slot|அப்பாயின்ட்|சந்திப்பு|டாக்டர்|மருத்துவர்|முன்பதிவு/i]];
+function handle(x){msg("u",x);const ta=/[\u0B80-\u0BFF]/.test(x);if(ta!==(lang==="ta"))setLang(ta?"ta":"en");
+ if(/^(hi|hello|hey|வணக்கம்)/i.test(x)){say(t("hello"));return}
+ if(/took|taken|எடுத்தேன்|சாப்பிட்டேன்/i.test(x)){const td=ymd(new Date()),d=doses(td).find(y=>!S.log[y.k]&&y.tm<=nowHM());if(d){mark(d.k,"t");go("meds");say(t("took"))}else say(t("nodose"));return}
+ if(/availab|free|today|கிடைக்க|இன்று|இருக்கிறார்/i.test(x)&&!/lab|test|பரிசோதனை|tablet|மாத்திரை/i.test(x)){const td=ymd(new Date()),a=DOCS.filter(d=>d.sl.some(i=>free(d,td,i)));go("docs","book");say(a.length?t("av")+a.map(d=>d.n[L()]).join(", "):t("noav"));return}
+ const m=INT.find(i=>i[1].test(x));if(!m){say(t("nf"));return}
+ const k=m[0],map={sos:["sos"],chat:["docs","chat"],lt:["lab","lt"],sc:["lab","sc"],rx:["lab","rx"],meds:["meds"],book:["docs","book"]};go(...map[k]);say(t("open")[k==="lt"?"lab":k==="chat"?"chat":k==="book"?"docs":k])}
+$("#send").onclick=()=>{const v=$("#say").value.trim();if(v){$("#say").value="";handle(v)}};$("#say").onkeydown=e=>{if(e.key==="Enter")$("#send").click()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,live=false;
+function listen(){if(!SR){toast(lang==="ta"?"இந்த உலாவியில் குரல் இல்லை. Chrome பயன்படுத்துங்கள் அல்லது தட்டச்சு செய்யுங்கள்.":"Voice input needs Chrome or Edge. Please type instead.");return}
+ if(live){rec.stop();return}rec=new SR();rec.lang=lang==="ta"?"ta-IN":"en-IN";
+ rec.onstart=()=>{live=true;$("#mic").classList.add("live")};rec.onend=()=>{live=false;$("#mic").classList.remove("live")};
+ rec.onerror=()=>toast(lang==="ta"?"குரல் கேட்கவில்லை. மீண்டும் முயலுங்கள்.":"Could not hear you. Please try again.");
+ rec.onresult=e=>handle(e.results[0][0].transcript);try{speechSynthesis.cancel()}catch(e){}rec.start()}
+const sheet=o=>$("#sheet").classList.toggle("open",o);
+$("#fab").onclick=()=>sheet(true);$("#sx").onclick=()=>sheet(false);$("#mic").onclick=listen;$("#heroMic").onclick=()=>{sheet(true);listen()};
+/* notifications engine */
+function notify(ty,m){S.notes.unshift({ty,m,at:Date.now(),r:0});S.notes=S.notes.slice(0,40);save();rBell();toast("🔔 "+m);speak(m);try{if(Notification.permission==="granted")new Notification("My Health AI",{body:m})}catch(e){}if(cur==="home"||cur==="meds")render()}
+function tick(){const n=new Date(),day=ymd(n),hm=nowHM();
+ doses(day).forEach(x=>{if(S.log[x.k])return;const msg=t("nTab")+" "+x.m.n+" "+x.m.d+" ("+t("foods")[x.m.f]+")";
+  if(x.tm===hm&&!S.fired[x.k]){S.fired[x.k]=1;notify("tab",msg)}
+  if(S.snz[x.k]&&Date.now()>=S.snz[x.k]){delete S.snz[x.k];notify("tab",msg)}});
+ S.chk.forEach(c=>{if(c.nx<=ymd(addD(n,3))&&c.last!==day){c.last=day;notify("chk",t("nChk")+" "+t("chk")[c.c]+" ("+c.nx+")")}});
+ S.appt.forEach(a=>{const at=new Date(a.d+"T"+a.t),mins=(at-n)/6e4;
+  if(mins>0&&mins<=60&&!a.r1){a.r1=1;notify("ap",t("nAp")+" "+docOf(a.doc).n[L()]+" "+a.t)}
+  else if(mins>60&&mins<=1440&&!a.r0){a.r0=1;notify("ap",t("nAp")+" "+docOf(a.doc).n[L()]+" "+fmt(a.d,dm)+" "+a.t)}})}
+setInterval(tick,15000);
+$("#notif").onclick=()=>{try{Notification.requestPermission().then(p=>toast(p==="granted"?"✓ OK":"Blocked"))}catch(e){toast("Not supported")}};
+$("#lEn").onclick=()=>setLang("en");$("#lTa").onclick=()=>setLang("ta");
+setLang(lang);msg("d",t("hello"));setTimeout(tick,1200);
+</script>
+</body>
+</html>
